@@ -54,8 +54,12 @@ $add('radius','numeric','Sudut Kartu (mm)',$def['radius'],['max'=>'6']);
 $add('wave','numeric','Intensitas Motif Sonar (0-1.5)',$def['wave'],['max'=>'1.5']);
 $add('barcode_height','numeric','Tinggi Barcode (mm)',$def['barcode_height'],['max'=>'12']);
 
-/* jembatan ke Studio live-preview */
-$studioUrl = rtrim(defined('SWB')?SWB:'/','/').'/files/membercard/'.$theme.'/pengaturan.php';
+/* jembatan ke Studio live-preview — deteksi pintu masuk root */
+$rootUrl   = rtrim(defined('SWB') ? SWB : '/', '/');
+$studioUrl = is_file(dirname(__DIR__, 3) . '/sonic-studio.php')
+    ? $rootUrl . '/sonic-studio.php'
+    : $rootUrl . '/files/membercard/' . $theme . '/pengaturan.php';
+
 $thumb = function($file) { $u = sonic_asset_uri((string)$file); return $u ? '<img src="'.$u.'" style="height:34px;max-width:64px;object-fit:contain;background:#fff;border-radius:4px;padding:2px;vertical-align:middle">' : '<span style="opacity:.6">—</span>'; };
 $schema['sonic_visual'] = ['type'=>'anything','dbfield'=>null,'label'=>'Logo / Tanda Tangan / Cap',
 'default'=>$thumb($def['logo']).' &nbsp;'.$thumb($def['signature']).' &nbsp;'.$thumb($def['stamp'])

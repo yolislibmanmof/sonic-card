@@ -10,8 +10,14 @@ $token = bin2hex(random_bytes(16));
 
 $base = rtrim(defined('SWB') ? SWB : '/', '/');
 $dir  = basename(__DIR__);
-$src  = $base.'/files/membercard/'.$dir.'/pengaturan.php?embed=1&t='.$token;
-$open = $base.'/files/membercard/'.$dir.'/pengaturan.php';
+
+/* deteksi pintu masuk root */
+$entry = is_file(dirname(__DIR__, 3) . '/sonic-studio.php')
+    ? $base . '/sonic-studio.php'
+    : $base . '/files/membercard/' . $dir . '/pengaturan.php';
+
+$src  = $entry . '?embed=1&t=' . $token;
+$open = $entry;
 
 echo '<div style="padding:6px">'
    . '<iframe title="SONIC Card Studio" src="'.htmlspecialchars($src,ENT_QUOTES,'UTF-8').'" '

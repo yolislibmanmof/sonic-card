@@ -1,0 +1,40 @@
+<?php
+/* SONIC — ditulis otomatis oleh Card Studio. */
+return array (
+  'library_name' => 'Perpustakaan UKJP',
+  'library_subname' => 'UNIVERSITAS KURNIA JAYA PERSADA',
+  'library_address' => 'Jl. Dr. Ratulangi No. 172, Salobulo, Kota Palopo',
+  'library_phone' => '085174270172',
+  'library_email' => 'info@ukjp.ac.id',
+  'library_website' => 'ukjp.ac.id',
+  'card_title' => 'KARTU ANGGOTA',
+  'card_title_en' => 'MEMBER CARD',
+  'city' => 'Palopo',
+  'signer_name' => 'Dr. Rina Wulandari, M.IP.',
+  'signer_title' => 'Kepala Perpustakaan',
+  'serial_prefix' => 'UKJP',
+  'rules' => '1. Kartu ini wajib dibawa saat meminjam koleksi.
+2. Kartu tidak boleh dipindahtangankan.
+3. Kehilangan kartu segera laporkan ke petugas.
+4. Kartu berlaku selama masa keanggotaan aktif.',
+  'back_note' => 'Jika ditemukan, mohon kembalikan ke alamat perpustakaan di atas. Terima kasih.',
+  'color_primary' => '#04222E',
+  'color_secondary' => '#0E7490',
+  'color_accent' => '#4AEDD9',
+  'color_foil' => '#FFD166',
+  'theme' => 'ocean',
+  'lang' => 'id',
+  'photo_shape' => 'rounded',
+  'show_photo' => true,
+  'show_barcode' => true,
+  'show_register' => true,
+  'show_type' => true,
+  'show_birth' => false,
+  'radius' => 3.7,
+  'wave' => 0.99,
+  'barcode_height' => 8.0,
+  'logo' => 'logo-537b01d4e8ac.png',
+  'signature' => 'signature-b46c72946c43.png',
+  'stamp' => '',
+  'passcode_hash' => '',
+);

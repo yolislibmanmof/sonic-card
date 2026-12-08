@@ -5,7 +5,10 @@
  */
 define('SONIC_LIB_ONLY', true);
 require __DIR__ . '/index.php';
-session_start();
+if (session_status() === PHP_SESSION_NONE) session_start();
+if (!defined('SONIC_STUDIO_URL')) { define('SONIC_STUDIO_URL','pengaturan.php'); define('SONIC_STUDIO_ASSETS','assets/');
+  define('SONIC_STUDIO_BASE', preg_replace('#files/membercard/[^/]+.*$#','',str_replace('\\','/',dirname($_SERVER['SCRIPT_NAME'])))); }
+$SELF = SONIC_STUDIO_URL; $ASSETS = SONIC_STUDIO_ASSETS;
 
 if (isset($_GET['t'])) {
     $f = __DIR__.'/.access.json';
@@ -17,7 +20,7 @@ if (isset($_GET['t'])) {
             $_SESSION['sonic_csrf'] = bin2hex(random_bytes(16));
             $_SESSION['sonic_embed'] = !empty($_GET['embed']);
             @unlink($f);
-            header('Location: pengaturan.php'.(!empty($_GET['embed']) ? '?embed=1' : '')); exit;
+            header('Location: '.$SELF.(!empty($_GET['embed']) ? '?embed=1' : '')); exit;
         }
     }
 }
@@ -36,15 +39,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ACT === 'login') {
         session_regenerate_id(true);
         $_SESSION['sonic_auth'] = true; $_SESSION['sonic_try'] = 0;
         $_SESSION['sonic_csrf'] = bin2hex(random_bytes(16));
-        header('Location: pengaturan.php'.($embed ? '?embed=1' : '')); exit;
+        header('Location: '.$SELF.($embed ? '?embed=1' : '')); exit;
     }
     $_SESSION['sonic_try'] = $try + 1;
     $_SESSION['sonic_login_err'] = 'Sandi salah. Coba lagi.';
-    header('Location: pengaturan.php'.($embed ? '?embed=1' : '')); exit;
+    header('Location: '.$SELF.($embed ? '?embed=1' : '')); exit;
 }
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ACT === 'logout') {
     unset($_SESSION['sonic_auth'], $_SESSION['sonic_csrf'], $_SESSION['sonic_embed']);
-    header('Location: pengaturan.php'); exit;
+    header('Location: '.$SELF); exit;
 }
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ACT === 'save') {
     header('Content-Type: application/json; charset=utf-8');
@@ -147,7 +150,7 @@ button:hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(53,224,255,.5
 </style></head>
 <body>
 <div class="aur a"></div><div class="aur b"></div>
-<form class="panel<?= $err?' shake':'' ?>" method="post" action="pengaturan.php?action=login<?= $embed?'&embed=1':'' ?>">
+<form class="panel<?= $err?' shake':'' ?>" method="post" action="<?= $SELF ?>?action=login<?= $embed?'&embed=1':'' ?>">
   <div class="mark"><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#2C4BDF"/><g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M14 22 a13 13 0 0 1 20 0"/><path d="M19 27 a7.5 7.5 0 0 1 10 0"/></g><circle cx="24" cy="32" r="2.4" fill="#fff"/></svg>
     <div><h1>SONIC</h1><small>CARD STUDIO · SLiMS 9</small></div></div>
   <p class="sub">Studio pengaturan kartu anggota. Masukkan sandi untuk melanjutkan.</p>
@@ -155,7 +158,7 @@ button:hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(53,224,255,.5
   <input type="password" id="pw" name="passcode" autofocus autocomplete="current-password" placeholder="••••••••">
   <button type="submit">MASUK →</button>
   <?php if ($err): ?><div class="err"><?= sonic_e($err) ?></div><?php endif; ?>
-  <p class="hint">Sandi awal: <b>sonic2026</b> — ganti di panel Keamanan.<br><a href="index.php">← Lihat showcase kartu</a></p>
+  <p class="hint">Sandi awal: <b>sonic2026</b> — ganti di panel Keamanan.<br><a href="<?= SONIC_STUDIO_BASE ?>">← Beranda perpustakaan</a></p>
 </form>
 </body></html><?php exit; endif;
 
@@ -300,7 +303,7 @@ body.exporting .face{position:static!important;transform:none!important;backface
   <button class="btn" id="btnPng" title="Unduh PNG sisi yang tampil">⬇ PNG</button>
   <button class="btn" id="btnPrint" title="Cetak / simpan PDF">🖨 Cetak</button>
   <button class="btn pri" id="btnSave" title="Simpan pengaturan (Ctrl+S)">💾 Simpan<span class="sd"></span></button>
-  <?php if (!$embed): ?><form method="post" action="pengaturan.php?action=logout" style="display:inline"><button class="btn icon" title="Kunci studio" aria-label="Keluar">🔒</button></form><?php endif; ?>
+  <?php if (!$embed): ?><form method="post" action="<?= $SELF ?>?action=logout" style="display:inline"><button class="btn icon" title="Kunci studio" aria-label="Keluar">🔒</button></form><?php endif; ?>
 </header>
 
 <main class="wrap">
@@ -402,8 +405,10 @@ window.SONIC_DEF=<?= json_encode($defaults) ?>;
 window.SONIC_SAMPLES=<?= json_encode($samples) ?>;
 window.SONIC_MEMBERS=<?= json_encode($realMembers) ?>;
 window.SONIC_CSRF=<?= json_encode($csrf) ?>;
+window.SONIC_SELF=<?= json_encode($SELF) ?>;
+window.SONIC_BASE=<?= json_encode(SONIC_STUDIO_BASE) ?>;
 </script>
-<script src="assets/sonic.js"></script>
+<script src="<?= $ASSETS ?>sonic.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" onerror="window.__h2cFailed=true"></script>
 <script>
 (function(){
@@ -487,7 +492,7 @@ bindUpload('logoFile','logoDel','logo');
 bindUpload('signFile','signDel','signature');
 bindUpload('stampFile','stampDel','stamp');
 bindUpload('photoFile','photoDel','photo');
-var BASE=location.pathname.replace(/files\/membercard\/[^/]+\/.*$/,'');
+var BASE=window.SONIC_BASE;
 function photoUrl(f){return f?location.origin+BASE+'images/persons/'+encodeURIComponent(f):'';}
 $('#memberPick').addEventListener('change',function(){
  var id=this.value;
@@ -518,7 +523,7 @@ function save(){
  var payload=Object.assign({},state);delete payload.passcode_hash;
  payload.passcode_new=pw;
  AK.forEach(function(k){payload[k+'_data']=assetsData[k]||'';payload[k+'_remove']=assetsRemove[k];});
- fetch('pengaturan.php?action=save'+(document.body.classList.contains('embed')?'&embed=1':''),{method:'POST',headers:{'Content-Type':'application/json','X-CSRF':SONIC_CSRF},body:JSON.stringify(payload)})
+ fetch(window.SONIC_SELF+'?action=save'+(document.body.classList.contains('embed')?'&embed=1':''),{method:'POST',headers:{'Content-Type':'application/json','X-CSRF':SONIC_CSRF},body:JSON.stringify(payload)})
  .then(function(r){return r.json();}).then(function(res){
   saving=false;
   if(!res.ok){toast(res.msg||'Gagal menyimpan.','bad');markDirty();return;}
